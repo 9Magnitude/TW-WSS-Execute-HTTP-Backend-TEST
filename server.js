@@ -2,16 +2,18 @@ const express = require("express");
 const cors = require("cors");
 const app = express();
 
-app.use(cors());
+app.use(cors()); // Allows TurboWarp to send POST requests
 app.use(express.json());
 
-let queue = [];
-let history = [];
+let queue = [];      // Pending scripts waiting for Roblox
+let history = [];    // Recent logs displayed on the webpage
 
+// 1. TurboWarp sends multi-line script text here
 app.post("/send", (req, res) => {
   if (req.body && req.body.code) {
     const entry = {
       id: Date.now() + Math.random(),
+      timestamp: Date.now(),
       time: new Date().toLocaleTimeString(),
       code: String(req.body.code)
     };
@@ -22,16 +24,20 @@ app.post("/send", (req, res) => {
   res.json({ ok: true, queued: queue.length });
 });
 
+// 2. Roblox polls this endpoint (ignores items older than 10 seconds)
 app.get("/poll", (req, res) => {
-  const batch = [...queue];
-  queue = [];
-  res.json(batch);
+  const now = Date.now();
+  const fresh = queue.filter(item => now - item.timestamp < 10000);
+  queue = []; // Clear queue after Roblox reads it
+  res.json(fresh);
 });
 
+// 3. Serves recent logs as JSON for the webpage
 app.get("/logs", (req, res) => {
   res.json(history);
 });
 
+// 4. Live webpage at your root URL (/)
 app.get("/", (req, res) => {
   res.send(`
     <!DOCTYPE html>
@@ -54,4 +60,6 @@ app.get("/", (req, res) => {
   `);
 });
 
-app.listen(process.env.PORT || 3000, () => console.log("lets gooo if you see this its working!!!!!!!!"));
+app.listen(process.env.PORT || 3000, () => {
+  console.log("lets gooo if you see this its working!!!!!!!!!");
+});
