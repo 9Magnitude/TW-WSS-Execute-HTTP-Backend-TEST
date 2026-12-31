@@ -1,6 +1,6 @@
 {
-  "name": "twwsshttptestingserver",
-  "version": "ummmidk0.01",
+  "name": "tw-wss-execute-http-backend-test",
+  "version": "1.0.0",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
